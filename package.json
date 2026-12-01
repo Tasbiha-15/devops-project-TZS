@@ -1,12 +1,13 @@
 {
   "name": "@tasbiha-15/devops-pipeline",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "Renders the course Markdown sources into HTML pages.",
   "main": "tools/build.js",
   "directories": {
     "test": "test"
   },
   "scripts": {
+    "start": "node tools/server.js",
     "test": "node --test",
     "build": "node tools/build.js",
     "lint": "eslint ."
