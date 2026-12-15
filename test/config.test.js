@@ -9,10 +9,11 @@ test('defaults when nothing is set', () => {
 });
 
 test('the environment overrides the defaults', () => {
-  const c = loadConfig({ PORT: '8080', SITE_DIR: 'public', APP_ENV: 'qa',
-    DB_URL: 'postgres://u:p@h:5432/d' });
-  assert.deepStrictEqual(c, { port: 8080, siteDir: 'public', appEnv: 'qa',
-    dbUrl: 'postgres://u:p@h:5432/d' });
+  const c = loadConfig({
+    PORT: '8080', SITE_DIR: 'public', APP_ENV: 'qa', DB_URL: 'postgres://x',
+  });
+  assert.deepStrictEqual(c,
+    { port: 8080, siteDir: 'public', appEnv: 'qa', dbUrl: 'postgres://x' });
 });
 
 test('a bad PORT stops the service before it starts', () => {

@@ -1,4 +1,4 @@
-# compose.yaml — Lab 10 final: proxy -> app (one or more copies) -> db.
+# compose.yaml — Lab 10 model answer: proxy -> app (one or more copies) -> db.
 # The password comes from .env, which is never committed.
 services:
   proxy:
@@ -33,6 +33,5 @@ services:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U site -d site"]
       interval: 5s
       retries: 10
-
 volumes:
   pgdata:
