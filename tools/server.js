@@ -125,5 +125,5 @@ function main(env = process.env, deps = {}) {
 module.exports = { createServer, start, shutdown, main };
 
 if (require.main === module) {
-  main();
+  void main();
 }
