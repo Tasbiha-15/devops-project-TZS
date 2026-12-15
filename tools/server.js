@@ -88,31 +88,42 @@ function shutdown(server, signal, counter) {
   });
 }
 
-module.exports = { createServer, start, shutdown };
-
-if (require.main === module) {
+// Wires config, database and signals together. The dependencies are passed in
+// so the tests can supply a fake pool, a fake exit and a fake process.
+function main(env = process.env, deps = {}) {
+  const exit = deps.exit || ((code) => process.exit(code));
+  const proc = deps.proc || process;
+  const makePool = deps.makePool || ((url) => {
+    const { Pool } = require('pg');
+    return new Pool({ connectionString: url });
+  });
   let config;
   try {
-    config = loadConfig();
+    config = loadConfig(env);
   } catch (err) {
     console.error(err.message);
-    process.exit(1);
+    exit(1);
+    return Promise.resolve(null);
   }
-  let counter = null;
-  if (config.dbUrl) {
-    const { Pool } = require('pg');
-    counter = visitCounter(new Pool({ connectionString: config.dbUrl }));
-  }
+  const counter = config.dbUrl ? visitCounter(makePool(config.dbUrl)) : null;
   // Fail fast: no database at start-up means exit 1, not a half-working app.
-  Promise.resolve(counter && counter.init()).then(() => {
+  return Promise.resolve(counter && counter.init()).then(() => {
     const server = start(config, counter);
-    process.on('SIGTERM', () => shutdown(server, 'SIGTERM', counter));
-    process.on('SIGINT', () => shutdown(server, 'SIGINT', counter));
+    proc.on('SIGTERM', () => shutdown(server, 'SIGTERM', counter));
+    proc.on('SIGINT', () => shutdown(server, 'SIGINT', counter));
+    return server;
   }, (err) => {
     // "localhost" means two addresses (::1 and 127.0.0.1), so a refusal
     // arrives as one AggregateError holding an error for each.
     const why = err.errors ? err.errors.map((e) => e.message).join(', ') : err.message;
     console.error(`cannot reach the database: ${why}`);
-    process.exit(1);
+    exit(1);
+    return null;
   });
+}
+
+module.exports = { createServer, start, shutdown, main };
+
+if (require.main === module) {
+  main();
 }
