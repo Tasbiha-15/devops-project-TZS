@@ -95,7 +95,12 @@ function main(env = process.env, deps = {}) {
   const proc = deps.proc || process;
   const makePool = deps.makePool || ((url) => {
     const { Pool } = require('pg');
-    return new Pool({ connectionString: url });
+    const pool = new Pool({ connectionString: url });
+    // Without this handler, losing an idle connection crashes the process.
+    // The pool opens a new connection on the next query, so only log it.
+    pool.on('error', (err) => log({
+      msg: 'database connection lost', error: err.message }));
+    return pool;
   });
   let config;
   try {
