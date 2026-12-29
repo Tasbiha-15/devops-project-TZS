@@ -1,0 +1,14 @@
+# k8s/staging.yaml — everything that makes staging different, except its password.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: staging
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: site-config
+  namespace: staging
+data:                       # every value is a string
+  APP_ENV: staging
+  BANNER: "STAGING - test data, safe to break"

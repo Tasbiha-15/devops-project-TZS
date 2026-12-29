@@ -1,0 +1,14 @@
+# k8s/production.yaml — everything that makes production different, except its password.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: site-config
+  namespace: production
+data:                       # every value is a string
+  APP_ENV: production
+  BANNER: "Welcome to the course site"
