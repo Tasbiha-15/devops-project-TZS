@@ -1,0 +1,24 @@
+# k8s/peek.yaml — PROVIDED for Lab 12. A Pod that sleeps, so that you can look
+# around from inside an environment. It receives the ConfigMap in both ways:
+# as environment variables, and as files in /config.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: peek
+spec:
+  containers:
+    - name: peek
+      image: devops-site:1.4.0
+      command: [sleep, infinity]
+      envFrom:
+        - configMapRef: { name: site-config }
+      volumeMounts:
+        - name: config
+          mountPath: /config
+          readOnly: true
+      resources:
+        requests: { cpu: 10m, memory: 16Mi }
+        limits: { cpu: 100m, memory: 32Mi }
+  volumes:
+    - name: config
+      configMap: { name: site-config }
