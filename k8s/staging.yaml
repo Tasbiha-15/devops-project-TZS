@@ -11,4 +11,4 @@ metadata:
   namespace: staging
 data:                       # every value is a string
   APP_ENV: staging
-  BANNER: "STAGING - test data, safe to break"
+  BANNER: "STAGING - reset every Friday"
